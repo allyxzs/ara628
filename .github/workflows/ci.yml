@@ -1,0 +1,20 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Testes, demo e gráfico (100% offline)
+        run: |
+          chmod +x bin/ara628
+          go vet ./...
+          go test ./... -count=1
+          ./bin/ara628 demo
+          ./bin/ara628 analisar exemplo/historico.csv > /dev/null
+          ./bin/ara628 compara exemplo/pagina-antes.html exemplo/pagina-depois.html
+          ./bin/ara628 grafico /tmp/ara628-grafico.svg
+          diff assets/grafico.svg /tmp/ara628-grafico.svg
